@@ -15,6 +15,7 @@ except Exception:
 PLATFORMS = [
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
+    Platform.SWITCH,
 ]
 
 # ── Configuration de traitement ────────────────────────────
@@ -37,6 +38,7 @@ CONF_TAC           = "tac"     # Alcalinité totale (TAC) en ppm/mg/L
 CONF_TH            = "th"      # Titre Hydrotimétrique / dureté en ppm/mg/L
 CONF_CYA           = "cya"     # Acide cyanurique / Stabilisant en ppm/mg/L
 CONF_TDS           = "tds"     # Total Dissolved Solids / Sels dissous en ppm/mg/L
+CONF_SHOW_SIDEBAR_PANEL = "show_sidebar_panel"
 
 DEFAULT_TAC        = 100.0     # ppm - alcalinité moyenne de l'eau douce
 DEFAULT_TH         = 200.0     # ppm - dureté moyenne de l'eau douce

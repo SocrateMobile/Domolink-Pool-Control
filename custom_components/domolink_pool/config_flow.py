@@ -6,7 +6,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from .const import (
     DOMAIN,
-    CONF_TAC, CONF_TH, CONF_CYA, CONF_TDS,
+    CONF_TAC, CONF_TH, CONF_CYA, CONF_TDS, CONF_SHOW_SIDEBAR_PANEL,
     DEFAULT_TAC, DEFAULT_TH, DEFAULT_CYA, DEFAULT_TDS
 )
 
@@ -86,5 +86,6 @@ class DomolinkPoolOptionsFlowHandler(config_entries.OptionsFlow):
             vol.Optional(CONF_CYA, default=opt.get(CONF_CYA, DEFAULT_CYA)): int,
             vol.Optional(CONF_TDS, default=opt.get(CONF_TDS, DEFAULT_TDS)): int,
             vol.Optional("pool_volume", default=opt.get("pool_volume", 40)): int,
+            vol.Optional(CONF_SHOW_SIDEBAR_PANEL, default=bool(opt.get(CONF_SHOW_SIDEBAR_PANEL, True))): bool,
         })
         return self.async_show_form(step_id="init", data_schema=schema)

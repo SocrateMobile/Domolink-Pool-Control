@@ -15,7 +15,7 @@ try:
 except ImportError:
     StaticPathConfig = None  # type: ignore[misc,assignment]
 
-from .const import DOMAIN, PLATFORMS, NAME, VERSION
+from .const import CONF_SHOW_SIDEBAR_PANEL, DOMAIN, PLATFORMS, NAME, VERSION
 from .chemistry import compute_all_chemistry
 
 _LOGGER = logging.getLogger(__name__)
@@ -166,28 +166,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             _LOGGER.debug("DomoLink Pool Control: Erreur lors de l'enregistrement des static paths: %s", e)
 
     # 2. Enregistrer le panel frontend
-    panel_url = f"/domolink_pool_panel/domolink_pool-panel.js?v={VERSION}"
-    try:
-        if hasattr(frontend, "add_extra_js_url"):
-            frontend.add_extra_js_url(hass, panel_url)
-
-        frontend.async_register_built_in_panel(
-            hass,
-            component_name="custom",
-            sidebar_title=NAME,
-            sidebar_icon="mdi:pool",
-            frontend_url_path="domolink_pool",
-            config={
-                "_panel_custom": {
-                    "name": "domolink-pool-panel",
-                    "module_url": panel_url,
-                }
-            },
-            require_admin=False,
-            update=True,
-        )
-    except Exception as e:
-        _LOGGER.debug("DomoLink Pool Control: Panel frontend déjà enregistré ou erreur: %s", e)
+    if entry.options.get(CONF_SHOW_SIDEBAR_PANEL, entry.data.get(CONF_SHOW_SIDEBAR_PANEL, True)):
+        _async_register_panel(hass)
+    else:
+        _async_remove_panel(hass)
 
     # 3. Service de rafraîchissement forcé
     async def async_handle_force_sync(call: ServiceCall) -> None:
@@ -229,11 +211,47 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     return True
 
+def _async_register_panel(hass: HomeAssistant) -> None:
+    """Enregistre le panneau latéral DomoLink Pool Control."""
+    panel_url = f"/domolink_pool_panel/domolink_pool-panel.js?v={VERSION}"
+    try:
+        if hasattr(frontend, "add_extra_js_url"):
+            frontend.add_extra_js_url(hass, panel_url)
+
+        frontend.async_register_built_in_panel(
+            hass,
+            component_name="custom",
+            sidebar_title=NAME,
+            sidebar_icon="mdi:pool",
+            frontend_url_path="domolink_pool",
+            config={
+                "_panel_custom": {
+                    "name": "domolink-pool-panel",
+                    "module_url": panel_url,
+                }
+            },
+            require_admin=False,
+            update=True,
+        )
+    except Exception as e:
+        _LOGGER.debug("DomoLink Pool Control: Panel frontend déjà enregistré ou erreur: %s", e)
+
+
+def _async_remove_panel(hass: HomeAssistant) -> None:
+    """Retire le panneau latéral DomoLink Pool Control."""
+    try:
+        frontend.async_remove_panel(hass, "domolink_pool")
+    except Exception:
+        pass
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Déchargement."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id)
+        if not hass.data[DOMAIN]:
+            _async_remove_panel(hass)
     return unload_ok
 
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:

@@ -27,7 +27,8 @@
           "tac": "Alkalinity (TAC) in ppm",
           "th": "Hardness (TH) in ppm",
           "cya": "Stabilizer (CYA) in ppm",
-          "tds": "Dissolved solids (TDS) in ppm"
+          "tds": "Dissolved solids (TDS) in ppm",
+          "show_sidebar_panel": "Show sidebar panel"
         }
       }
     }

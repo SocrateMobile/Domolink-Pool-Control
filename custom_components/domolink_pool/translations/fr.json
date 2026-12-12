@@ -46,7 +46,8 @@
           "tac": "Alcalinité (TAC) en ppm",
           "th": "Dureté (TH) en ppm",
           "cya": "Stabilisant (CYA) en ppm",
-          "tds": "Sels dissous (TDS) en ppm"
+          "tds": "Sels dissous (TDS) en ppm",
+          "show_sidebar_panel": "Afficher le panneau dans la barre latérale"
         }
       }
     }
